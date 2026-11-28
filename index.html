@@ -60,6 +60,30 @@ header p{margin:0;font-size:14px;color:var(--mut)}
 .row a,.row button{flex:1;text-align:center;text-decoration:none;border:0;border-radius:11px;padding:13px;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer}
 .wa{background:#1fa855;color:#fff}
 .cp{background:#efe6da;color:var(--ink)}
+.card{position:relative}
+.ribbon{position:absolute;top:8px;right:8px;z-index:2;background:linear-gradient(135deg,#d6303f,#9c1c25);color:#fff;font-weight:800;font-size:12.5px;padding:4px 9px;border-radius:20px;box-shadow:0 2px 6px rgba(156,28,37,.4);letter-spacing:.2px}
+.ph{position:relative}
+.card.flash{animation:fl 1.4s ease}
+@keyframes fl{0%,60%{box-shadow:0 0 0 4px rgba(201,162,74,.9)}100%{box-shadow:0 1px 4px rgba(0,0,0,.08)}}
+.quick button.clr{flex:0 0 34px;padding:0;color:#8a7d78;background:#f3ece4;border-color:#e0d4c6;font-size:15px}
+.quick button.clr:disabled{opacity:.35}
+.quick button.clr.act{color:#9c1c25;background:#fff;border-color:#9c1c25}
+.offers{margin:14px 0 6px;background:radial-gradient(120% 90% at 85% 0%,#1d3a63 0%,#0f2342 55%,#0a1830 100%);color:#fff;padding:18px 0 14px;position:relative;overflow:hidden;border-top:3px solid var(--gold);border-bottom:3px solid var(--gold)}
+.offers:before{content:"❄ ❅ ❆ ❄ ❅ ❆ ❄ ❅";position:absolute;top:6px;left:0;right:0;text-align:center;font-size:15px;letter-spacing:14px;opacity:.13;white-space:nowrap;pointer-events:none}
+.oh{text-align:center;padding:0 14px}
+.oh h2{margin:0;font-size:24px;font-weight:900;color:#f4d98a;letter-spacing:.3px}
+.oh p{margin:5px 0 0;font-size:14px;color:#d7e3f5}
+.oh p b{color:#fff;background:#c0283a;padding:1px 8px;border-radius:12px}
+.olist{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:14px 14px 6px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.olist::-webkit-scrollbar{display:none}
+.oc{flex:0 0 138px;scroll-snap-align:start;background:#fff;color:var(--ink);border-radius:14px;padding:8px;position:relative;cursor:pointer;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.28);border-top:4px solid var(--oc,#c0283a)}
+.oc .oi{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center}
+.oc img{width:100%;height:100%;object-fit:contain}
+.oc .op{position:absolute;top:-2px;left:8px;background:var(--oc,#c0283a);color:#fff;border-radius:0 0 12px 12px;padding:5px 8px 6px;line-height:1;font-weight:900;font-size:19px;text-align:center}
+.oc .op small{display:block;font-size:10.5px;font-weight:700;margin-top:3px;opacity:.95}
+.oc .on{font-size:12px;font-weight:700;line-height:1.45;margin-top:6px;min-height:3.5em}
+.oswipe{text-align:center;font-size:12px;color:#9db4d6;margin:2px 0 0}
+.onote{margin:10px 14px 0;padding:9px 12px;background:rgba(255,255,255,.1);border:1px dashed rgba(244,217,138,.6);border-radius:11px;text-align:center;font-size:13.5px;color:#f4d98a;font-weight:700}
 .note{font-size:12px;color:var(--mut);margin:10px 0 0;text-align:center}
 </style>
 </head>
@@ -69,6 +93,8 @@ header p{margin:0;font-size:14px;color:var(--mut)}
   <p>كتالوج الطلبات · اختر الأصناف وحدد الكمية</p>
 </header>
 <div class="hint">اضغط <b>+</b> عند الصنف المطلوب وحدد الكمية، ثم أرسل الطلب عبر واتساب</div>
+
+<section class="offers" id="offers" hidden></section>
 
 <div class="grid" id="grid"></div>
 
@@ -138,12 +164,13 @@ P.forEach(function(p,i){
    '<div class="qty"><button class="plus" aria-label="زيادة">+</button>'+
    '<input type="tel" inputmode="numeric" value="0" aria-label="الكمية">'+
    '<button class="minus" aria-label="نقص">−</button></div>'+
-   '<div class="quick"><button data-a="25">+25</button><button data-a="50">+50</button><button data-a="100">+100</button></div></div>';
+   '<div class="quick"><button data-a="25">+25</button><button data-a="50">+50</button><button data-a="100">+100</button><button class="clr" aria-label="مسح الكمية" title="مسح الكمية" disabled>✕</button></div></div>';
   grid.appendChild(c);
   var inp=c.querySelector('input');
   c.querySelector('.plus').onclick=function(){set(i,q[i]+1)};
   c.querySelector('.minus').onclick=function(){set(i,q[i]-1)};
-  c.querySelectorAll('.quick button').forEach(function(bt){bt.onclick=function(){set(i,q[i]+parseInt(bt.getAttribute('data-a'),10))}});
+  c.querySelectorAll('.quick button[data-a]').forEach(function(bt){bt.onclick=function(){set(i,q[i]+parseInt(bt.getAttribute('data-a'),10))}});
+  c.querySelector('.clr').onclick=function(){set(i,0)};
   inp.onfocus=function(){inp.select()};
   inp.oninput=function(){var v=parseInt(inp.value.replace(/[^0-9٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)>-1?'٠١٢٣٤٥٦٧٨٩'.indexOf(d):''}),10);q[i]=isNaN(v)?0:Math.min(v,9999);refresh(false)};
   inp.onblur=function(){inp.value=q[i]};
@@ -152,7 +179,7 @@ P.forEach(function(p,i){
 function set(i,v){q[i]=Math.max(0,Math.min(9999,v));document.querySelector('#c'+i+' input').value=q[i];refresh(true)}
 function refresh(){
   var n=0;
-  q.forEach(function(v,i){ if(v>0)n++; document.getElementById('c'+i).classList.toggle('on',v>0); });
+  q.forEach(function(v,i){ if(v>0)n++; document.getElementById('c'+i).classList.toggle('on',v>0); var cb=document.querySelector('#c'+i+' .clr'); cb.disabled=!(v>0); cb.classList.toggle('act',v>0); });
   document.getElementById('cnt').textContent=n;
   document.getElementById('send').disabled=n===0;
 }
@@ -168,6 +195,37 @@ function buildText(){
   var nt=document.getElementById('cnote').value.trim(); if(nt){L.push('');L.push('ملاحظات: '+nt)}
   return L.join('\n');
 }
+/* ===== عروض الشتاء ===== */
+// نسخة احتياطية تُستخدم فقط إذا تعذّر تحميل offers.json
+var OFFERS_FALLBACK = {"title": "عروض الشتاء", "until": "", "offers": [{"n": "فحم الجود 40 قرص", "pct": 17}, {"n": "فحم الجود 80 قرص", "pct": 17}, {"n": "مولع كبريتي الوهج السريع 12 قطعة", "pct": 50}, {"n": "فحم الجود XXL جامبو 15 قرص أسود", "pct": 20}, {"n": "فحم الجود XXL جامبو 15 قرص ذهبي", "pct": 20}, {"n": "فحم الجود للعود جامبو 24 قرص ذهبي (تغليف فردي)", "pct": 32}, {"n": "فحم الجود للعود جامبو 24 قرص أسود (تغليف فردي)", "pct": 32}, {"n": "فحم الجود للشواء والتدفئة 5 كيلو", "pct": 10}, {"n": "فحم كيوب للشواء والتدفئة 3 كيلو", "pct": 10}, {"n": "فحم الشواء الطبيعي ذاتي الاشتعال 2 كيلو", "pct": 12}, {"n": "فحم الشواء الطبيعي ذاتي الاشتعال 4 كيلو", "pct": 12}, {"n": "حطب أفريقي الجود 5 كيلو", "pct": 25}, {"n": "حطب أفريقي الجود 10 كيلو", "pct": 15}]};
+function offerColor(p){return p>=40?'#b3122a':p>=25?'#d4570f':p>=15?'#0f7a8a':'#2f6fb5';}
+function applyOffers(D){
+  var box=document.getElementById('offers'); box.innerHTML=''; box.hidden=true;
+  document.querySelectorAll('.ribbon').forEach(function(r){r.remove()});
+  if(!D||!D.offers) return;
+  if(D.until){ var e=new Date(D.until+'T23:59:59'); if(!isNaN(e) && new Date()>e) return; }
+  var list=[];
+  D.offers.forEach(function(o){ var pct=parseFloat(o.pct); var i=-1; P.forEach(function(p,k){ if(p.n===o.n) i=k; }); if(i>=0&&pct>0&&pct<100) list.push({i:i,pct:pct}); });
+  if(!list.length) return;
+  list.sort(function(a,b){return b.pct-a.pct});
+  var mx=list[0].pct, mn=list[list.length-1].pct;
+  var h='<div class="oh"><h2>❄ '+(D.title||'عروض الشتاء')+' ❄</h2><p>خصومات '+(mn===mx?'':'من <b>'+mn+'%</b> ')+(mn===mx?'بنسبة':'إلى')+' <b>'+mx+'%</b> على أصناف مختارة</p></div><div class="olist">';
+  list.forEach(function(o){ h+='<div class="oc" data-i="'+o.i+'" style="--oc:'+offerColor(o.pct)+'"><div class="op">'+o.pct+'%<small>خصم</small></div><div class="oi"><img src="'+IMG[o.i]+'" alt=""></div><div class="on">'+P[o.i].n+'</div></div>'; });
+  h+='</div>'+(list.length>2?'<div class="oswipe">اسحب لمشاهدة المزيد ←</div>':'')+'<div class="onote">جميع الأسعار تجدها بعد إرسال الطلب للمندوب</div>';
+  box.innerHTML=h; box.hidden=false;
+  box.querySelectorAll('.oc').forEach(function(el){ el.onclick=function(){ var c=document.getElementById('c'+el.getAttribute('data-i')); c.scrollIntoView({behavior:'smooth',block:'center'}); c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash'); }; });
+  list.forEach(function(o){ var ph=document.querySelector('#c'+o.i+' .ph'); var r=document.createElement('div'); r.className='ribbon'; r.style.background=offerColor(o.pct); r.textContent='خصم '+o.pct+'%'; ph.appendChild(r); });
+}
+(function(){
+  var done=false;
+  function real(D){ done=true; applyOffers(D); }
+  function fb(){ if(!done){ done=true; applyOffers(OFFERS_FALLBACK); } }
+  try{
+    fetch('offers.json?t='+Date.now(),{cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(real,fb);
+  }catch(e){ fb(); }
+  setTimeout(fb,5000);
+})();
+
 var modal=document.getElementById('modal');
 document.getElementById('send').onclick=function(){
   var t=buildText();
